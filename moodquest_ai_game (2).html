@@ -1,0 +1,1532 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MoodQuest AI - Petualangan Mengenal Emosi</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font Inter & Fredoka for playful typography -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        brand: {
+                            purple: '#8B5CF6',
+                            pink: '#EC4899',
+                            blue: '#3B82F6',
+                            teal: '#14B8A6',
+                            amber: '#F59E0B',
+                            lightBg: '#F8FAFC',
+                            cardBg: '#FFFFFF'
+                        }
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        display: ['Fredoka', 'cursive']
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #F3F4F6;
+            color: #1F2937;
+            user-select: none;
+        }
+        .font-display {
+            font-family: 'Fredoka', cursive;
+        }
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #F1F5F9;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #C084FC;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #A855F7;
+        }
+        .animate-bounce-gentle {
+            animation: bounceGentle 2s infinite;
+        }
+        @keyframes bounceGentle {
+            0%, 100% { transform: translateY(-3%); }
+            50% { transform: translateY(0); }
+        }
+        .animate-pulse-subtle {
+            animation: pulseSubtle 3s infinite;
+        }
+        @keyframes pulseSubtle {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.85; }
+        }
+    </style>
+</head>
+<body class="min-h-screen bg-slate-100 text-slate-800 flex flex-col justify-between">
+
+    <div id="app" class="max-w-md md:max-w-4xl mx-auto w-full min-h-screen bg-white shadow-xl flex flex-col relative overflow-hidden">
+        
+        <!-- Top Navigation Bar (Hidden on Splash/Onboarding) -->
+        <header id="top-nav" class="hidden bg-purple-700 text-white px-4 py-3 flex items-center justify-between shadow-md z-30 sticky top-0">
+            <div class="flex items-center space-x-3 cursor-pointer" onclick="navigateTo('dashboard')">
+                <div class="w-10 h-10 rounded-full bg-white/20 flex items-center justify-center font-display font-bold text-xl text-yellow-300 shadow">
+                    <i data-lucide="sparkles" class="w-6 h-6"></i>
+                </div>
+                <div>
+                    <h1 class="font-display text-lg leading-tight tracking-wide font-bold">MoodQuest AI</h1>
+                    <p class="text-xs text-purple-200">BK Emotional Learning</p>
+                </div>
+            </div>
+            
+            <div class="flex items-center space-x-3">
+                <!-- User XP & Level Badge -->
+                <div class="bg-purple-800/80 px-3 py-1 rounded-full flex items-center space-x-2 border border-purple-500/30">
+                    <i data-lucide="award" class="w-4 h-4 text-amber-300"></i>
+                    <span id="nav-user-xp" class="text-xs font-bold text-amber-300">0 XP</span>
+                    <span id="nav-user-level" class="text-[10px] bg-amber-400 text-purple-950 font-extrabold px-2 py-0.5 rounded-full">Lvl 1</span>
+                </div>
+                
+                <!-- Menu Toggle / Profile -->
+                <button onclick="navigateTo('profile')" class="p-2 rounded-full hover:bg-white/10 transition" title="Profil & Progress">
+                    <div id="nav-avatar-icon" class="w-8 h-8 rounded-full bg-amber-200 text-purple-800 flex items-center justify-center font-bold border-2 border-white">
+                        😊
+                    </div>
+                </button>
+            </div>
+        </header>
+
+        <main id="main-content" class="flex-1 flex flex-col relative overflow-y-auto">
+            <!-- Screen content injected dynamically via JS -->
+        </main>
+
+        <!-- Bottom Navigation Bar for Quick Navigation -->
+        <nav id="bottom-nav" class="hidden bg-white border-t border-slate-200 px-4 py-2 flex justify-around items-center z-30">
+            <button onclick="navigateTo('dashboard')" class="nav-btn flex flex-col items-center text-slate-500 hover:text-purple-600 transition" id="nav-btn-dashboard">
+                <i data-lucide="layout-dashboard" class="w-5 h-5"></i>
+                <span class="text-[11px] font-medium mt-1">Beranda</span>
+            </button>
+            <button onclick="navigateTo('map')" class="nav-btn flex flex-col items-center text-slate-500 hover:text-purple-600 transition" id="nav-btn-map">
+                <i data-lucide="map" class="w-5 h-5"></i>
+                <span class="text-[11px] font-medium mt-1">Dunia Emosi</span>
+            </button>
+            <button onclick="navigateTo('nara-chat')" class="nav-btn flex flex-col items-center text-slate-500 hover:text-purple-600 transition relative" id="nav-btn-nara">
+                <div class="w-6 h-6 rounded-full bg-purple-100 text-purple-600 flex items-center justify-center">
+                    <i data-lucide="bot" class="w-4 h-4"></i>
+                </div>
+                <span class="text-[11px] font-medium mt-1">Tanya Nara</span>
+            </button>
+            <button onclick="navigateTo('journal')" class="nav-btn flex flex-col items-center text-slate-500 hover:text-purple-600 transition" id="nav-btn-journal">
+                <i data-lucide="book-open" class="w-5 h-5"></i>
+                <span class="text-[11px] font-medium mt-1">Jurnal</span>
+            </button>
+            <button onclick="navigateTo('badges')" class="nav-btn flex flex-col items-center text-slate-500 hover:text-purple-600 transition" id="nav-btn-badges">
+                <i data-lucide="shield-check" class="w-5 h-5"></i>
+                <span class="text-[11px] font-medium mt-1">Lencana</span>
+            </button>
+        </nav>
+
+        <div id="toast" class="fixed top-16 left-1/2 transform -translate-x-1/2 bg-slate-900 text-white px-4 py-2 rounded-full text-sm font-medium shadow-xl opacity-0 transition-opacity duration-300 pointer-events-none z-50 flex items-center space-x-2">
+            <i data-lucide="info" class="w-4 h-4 text-purple-400"></i>
+            <span id="toast-message">Notifikasi</span>
+        </div>
+
+        <!-- Custom Alert Modal (Replaces alert()) -->
+        <div id="modal-overlay" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+            <div class="bg-white rounded-2xl max-w-sm w-full p-6 text-center shadow-2xl transform transition-all scale-95 border border-slate-100" id="modal-box">
+                <div id="modal-icon" class="w-12 h-12 rounded-full bg-purple-100 text-purple-600 flex items-center justify-center mx-auto mb-3">
+                    <i data-lucide="info" class="w-6 h-6"></i>
+                </div>
+                <h3 id="modal-title" class="font-display text-lg font-bold text-slate-800 mb-2">Informasi</h3>
+                <p id="modal-body" class="text-sm text-slate-600 mb-5 leading-relaxed">Pesan modal disini.</p>
+                <div id="modal-actions" class="flex justify-center gap-2">
+                    <button onclick="closeModal()" class="w-full bg-purple-600 hover:bg-purple-700 text-white font-semibold py-2.5 px-4 rounded-xl shadow-md transition">
+                        Mengerti
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        /* GAME DATA STRUCTURES & CONFIGURATION */
+        
+        // 1. User Profile State
+        let playerProfile = {
+            nickname: 'Petualang',
+            avatar: '🦊', // Emoji avatar
+            color: 'bg-purple-500',
+            xp: 0,
+            level: 1,
+            completedMissions: [], // Array of mission IDs
+            unlockedRegions: ['happy_meadow'], // happy_meadow unlocked by default
+            badges: [], // Earned badge IDs
+            skillsProgress: {
+                recognize: 0,
+                triggers: 0,
+                regulation: 0,
+                empathy: 0,
+                communication: 0,
+                helpSeeking: 0
+            },
+            journalEntries: []
+        };
+
+        // 2. Regions Info
+        const REGIONS = [
+            {
+                id: 'happy_meadow',
+                name: 'Happy Meadow',
+                theme: 'Mengenal Emosi Dasar',
+                color: 'from-emerald-400 to-teal-500',
+                icon: 'smile',
+                bgGradient: 'bg-gradient-to-br from-emerald-50 via-teal-50 to-cyan-50',
+                description: 'Padang rumput ceria untuk belajar mengenali ekspresi, sensasi tubuh, dan nama emosi.'
+            },
+            {
+                id: 'worry_woods',
+                name: 'Worry Woods',
+                theme: 'Menghadapi Kecemasan',
+                color: 'from-blue-400 to-indigo-500',
+                icon: 'cloud-rain',
+                bgGradient: 'bg-gradient-to-br from-blue-50 via-indigo-50 to-purple-50',
+                description: 'Hutan berkabut penuh tantangan kecemasan seperti presentasi kelas atau ujian.'
+            },
+            {
+                id: 'anger_volcano',
+                name: 'Anger Volcano',
+                theme: 'Mengelola Kemarahan',
+                color: 'from-amber-500 to-red-500',
+                icon: 'flame',
+                bgGradient: 'bg-gradient-to-br from-orange-50 via-red-50 to-amber-50',
+                description: 'Kawah bergejolak untuk belajar berhenti sejenak dan memilih respons aman.'
+            },
+            {
+                id: 'empathy_ocean',
+                name: 'Empathy Ocean',
+                theme: 'Empati & Hubungan Sosial',
+                color: 'from-cyan-400 to-blue-600',
+                icon: 'waves',
+                bgGradient: 'bg-gradient-to-br from-sky-50 via-cyan-50 to-blue-100',
+                description: 'Samudera luas untuk memahami sudut pandang teman dan mendengarkan dengan hati.'
+            },
+            {
+                id: 'balance_mountain',
+                name: 'Balance Mountain',
+                theme: 'Integrasi Keterampilan Emosi',
+                color: 'from-purple-500 to-pink-500',
+                icon: 'mountain',
+                bgGradient: 'bg-gradient-to-br from-purple-50 via-pink-50 to-rose-50',
+                description: 'Puncak tertinggi untuk menguji gabungan seluruh strategi regulasi emosi.'
+            }
+        ];
+
+        // 3. Missions Content (10 Interactive BK Missions)
+        const MISSIONS = [
+            {
+                id: 'm1',
+                regionId: 'happy_meadow',
+                title: 'Apa yang Aku Rasakan?',
+                duration: '5 Menit',
+                xpReward: 50,
+                skillType: 'recognize',
+                badgeUnlock: 'b_explorer',
+                situation: 'Rian baru saja menerima hasil ujian matematika. Nilainya lebih rendah dari perkiraannya padahal ia sudah belajar semalaman.',
+                question: 'Menurutmu, apa saja perasaan yang mungkin muncul dalam situasi seperti ini?',
+                options: [
+                    { id: 'a', text: 'Sedih atau kecewa karena hasil tidak sesuai harapan.', score: 10, isRecommended: true },
+                    { id: 'b', text: 'Marah dan kesal pada soal yang sulit.', score: 10, isRecommended: true },
+                    { id: 'c', text: 'Malu dan khawatir disalahkan orang tua.', score: 10, isRecommended: true },
+                    { id: 'd', text: 'Semua jawaban benar! Seseorang bisa merasakan kombinasi emosi sekaligus.', score: 15, isBest: true }
+                ],
+                feedback: 'Tepat sekali! Setiap orang dapat merespons situasi yang sama dengan campuran emosi yang berbeda. Mengenali dan menamai emosi adalah langkah pertama untuk memahami kebutuhan diri kita.',
+                naraTip: 'Ingat ya: Tidak ada emosi yang "salah". Semua perasaanmu itu valid!',
+                summary: 'Kita belajar bahwa emosi bersifat kompleks dan wajar jika kita merasakan beberapa hal sekaligus saat menghadapi masalah.'
+            },
+            {
+                id: 'm2',
+                regionId: 'worry_woods',
+                title: 'Jantungku Berdebar',
+                duration: '6 Menit',
+                xpReward: 50,
+                skillType: 'regulation',
+                badgeUnlock: 'b_calm',
+                situation: 'Kamu berdiri di depan kelas untuk presentasi. Tiba-tiba telapak tanganmu berkeringat, dan jantungmu berdebar kencang.',
+                question: 'Pilih strategi paling sehat untuk membantumu mengatasi rasa gugup ini:',
+                options: [
+                    { id: 'a', text: 'Menarik napas dalam secara perlahan 3 kali dan fokus pada kalimat pembuka.', score: 15, isBest: true },
+                    { id: 'b', text: 'Lari keluar kelas dan menolak presentasi selamanya.', score: 0 },
+                    { id: 'c', text: 'Memarahi diri sendiri: "Kenapa sih aku selemah ini!"', score: 0 },
+                    { id: 'd', text: 'Mengakui rasa gugup pada audiens dengan senyuman santai.', score: 12, isRecommended: true }
+                ],
+                feedback: 'Langkah yang bijak! Rasa gugup adalah reaksi tubuh yang wajar saat menghadapi tantangan. Latihan pernapasan (Deep Breathing) mengirim sinyal aman ke otak sehingga tubuhmu kembali tenang.',
+                naraTip: 'Nara sarankan teknik 4-7-8: Hirup 4 detik, tahan 7 detik, hembuskan 8 detik.',
+                summary: 'Sensasi fisik saat cemas dapat ditenangkan melalui latihan olah napas dan sikap ramah pada diri sendiri.'
+            },
+            {
+                id: 'm3',
+                regionId: 'anger_volcano',
+                title: 'Gunung Kemarahan',
+                duration: '5 Menit',
+                xpReward: 60,
+                skillType: 'triggers',
+                badgeUnlock: 'b_calm',
+                situation: 'Saat kamu kembali dari toilet, kamu melihat teman kelasmu meminjam dan melempar pensil kesayanganmu tanpa izin hingga patah.',
+                question: 'Dada terasa panas! Apa yang sebaiknya dilakukan sebelum mengambil tindakan?',
+                options: [
+                    { id: 'a', text: 'Berhenti sejenak, hitung 1 sampai 10, dan sadari rasa marah tersebut.', score: 15, isBest: true },
+                    { id: 'b', text: 'Langsung membalas dengan merusak barang temannya.', score: 0 },
+                    { id: 'c', text: 'Menyampaikan rasa kecewa dengan suara tegas tanpa kata kasar setelah dingin.', score: 12, isRecommended: true },
+                    { id: 'd', text: 'Memendamnya dalam hati dan dendam selamanya.', score: 0 }
+                ],
+                feedback: 'Luar biasa! Memberi jeda (Pause Button) mencegah kita bertindak impulsif saat marah. Rasa marah memberi tahu kita bahwa ada batas pribadi yang dilanggar.',
+                naraTip: 'Marah itu wajar, tetapi menyakiti diri sendiri atau orang lain bukanlah pilihan yang baik.',
+                summary: 'Mengenali pemicu kemarahan dan mengambil jeda membantu kita mengontrol tindakan, bukan emosi yang mengontrol kita.'
+            },
+            {
+                id: 'm4',
+                regionId: 'empathy_ocean',
+                title: 'Teman yang Menyendiri',
+                duration: '5 Menit',
+                xpReward: 50,
+                skillType: 'empathy',
+                badgeUnlock: 'b_empathy',
+                situation: 'Saat jam istirahat, kamu melihat Dini duduk sendirian di sudut lapangan sambil menunduk dan tidak mau menyentuh makanannya.',
+                question: 'Bagaimana respons yang menunjukkan empati dan rasa peduli?',
+                options: [
+                    { id: 'a', text: 'Mendekatinya perlahan dan bertanya: "Hai Dini, kamu oke? Mau ditemani?"', score: 15, isBest: true },
+                    { id: 'b', text: 'Memaksanya menceritakan masalahnya saat itu juga.', score: 2 },
+                    { id: 'c', text: 'Mengabaikannya karena menganggap dia hanya ingin perhatian.', score: 0 },
+                    { id: 'd', text: 'Membagikan bekalmu dan memberitahu bahwa kamu siap mendengarkan jika ia butuh.', score: 12, isRecommended: true }
+                ],
+                feedback: 'Sikap yang hangat! Empati berarti hadir dan berusaha memahami perasaan orang lain tanpa memaksakan kehendak kita.',
+                naraTip: 'Kadang, sekadar kehadiran yang tenang lebih berharga daripada memberikan langsung sejuta nasihat.',
+                summary: 'Empati dibangun dari kemampuan mendengarkan dan menghormati batasan kenyamanan orang lain.'
+            },
+            {
+                id: 'm5',
+                regionId: 'empathy_ocean',
+                title: 'Komentar di Grup Kelas',
+                duration: '6 Menit',
+                xpReward: 60,
+                skillType: 'communication',
+                badgeUnlock: 'b_brave',
+                situation: 'Di grup WhatsApp kelas, ada teman yang mengunggah foto dirimu yang kurang siap dengan caption mengejek yang membuat anggota grup lain tertawa.',
+                question: 'Apa langkah yang paling aman dan bijak untuk kamu ambil?',
+                options: [
+                    { id: 'a', text: 'Mengambil tangkapan layar (screenshot) lalu membalas dengan hinaan lebih kejam.', score: 0 },
+                    { id: 'b', text: 'Mengambil jeda tenang, lalu menghubungi pembuat unggahan secara pribadi (Japri) untuk meminta menghapusnya.', score: 15, isBest: true },
+                    { id: 'c', text: 'Simpan bukti foto/chat dan minta bantuan Wali Kelas atau Guru BK jika perundungan berlanjut.', score: 12, isRecommended: true },
+                    { id: 'd', text: 'Keluar dari grup dan menangis sendirian tanpa memberitahu siapapun.', score: 2 }
+                ],
+                feedback: 'Sangat bijak! Dalam komunikasi digital, menyelesaikan konflik secara pribadi menghindarkan dari "drama" publik. Dan ingat, meminta bantuan Guru BK saat terjadi cyberbullying adalah tindakan tepat!',
+                naraTip: 'Ruang digital membutuhkan aturan ketegasan (assertive) yang sama baiknya dengan di dunia nyata.',
+                summary: 'Mengendalikan diri di media sosial dan tahu kapan harus melapor adalah kunci keamanan emosi digital.'
+            },
+            {
+                id: 'm6',
+                regionId: 'happy_meadow',
+                title: 'Aku Tidak Harus Sempurna',
+                duration: '5 Menit',
+                xpReward: 50,
+                skillType: 'recognize',
+                badgeUnlock: 'b_reflection',
+                situation: 'Saat tugas kelompok IPA, rumus perhitungan yang kamu sarankan ternyata salah, sehingga kelompokmu harus mengulang laporan.',
+                question: 'Bagaimana cara terbaik dalam bersikap terhadap diri sendiri (Self-Compassion)?',
+                options: [
+                    { id: 'a', text: 'Menyesali diri: "Aku memang bodoh dan selalu merusak segalanya."', score: 0 },
+                    { id: 'b', text: 'Meminta maaf pada teman kelompok, mengakui kekeliruan, dan ikut memperbaiki bersama.', score: 15, isBest: true },
+                    { id: 'c', text: 'Mengingatkan diri sendiri bahwa manusia pernah salah dan ini adalah kesempatan belajar.', score: 12, isRecommended: true },
+                    { id: 'd', text: 'Melempar kesalahan pada anggota lain yang tidak memeriksa rumusmu.', score: 0 }
+                ],
+                feedback: 'Pikiran yang sangat sehat! Kesalahan tidak mendefinisikan harga dirimu. Bertanggung jawab sekaligus berbelas kasih pada diri sendiri membantu kita bertumbuh.',
+                naraTip: 'Katakan pada dirimu: "Gagal hari ini bukan berarti aku gagal sebagai manusia."',
+                summary: 'Menerima ketidaksempurnaan adalah landasan ketahanan mental (resilience) yang kuat.'
+            },
+            {
+                id: 'm7',
+                regionId: 'worry_woods',
+                title: 'Tekanan Teman Sebaya',
+                duration: '6 Menit',
+                xpReward: 60,
+                skillType: 'communication',
+                badgeUnlock: 'b_brave',
+                situation: 'Teman-teman dekatmu memintamu ikut membolos sekolah di jam pelajaran terakhir. Mereka bilang: "Ah kamu penakut kalau gak ikut!"',
+                question: 'Bagaimana kamu menunjukkan sikap asertif (tegas tetapi sopan)?',
+                options: [
+                    { id: 'a', text: 'Ikut saja agar tidak dimusuhi dan tetap dianggap keren.', score: 0 },
+                    { id: 'b', text: 'Menatap mata mereka dan berkata santai: "Maaf kawan, aku memilih tetap di kelas. Kalian duluan saja."', score: 15, isBest: true },
+                    { id: 'c', text: 'Marah-marah dan memaki mereka karena mengajak hal buruk.', score: 3 },
+                    { id: 'd', text: 'Mencari alasan berbohong seperti berpura-pura sakit perut.', score: 5 }
+                ],
+                feedback: 'Hebat sekali! Menolak sesuatu yang bertentangan dengan prinsipmu adalah bentuk kepemimpinan atas diri sendiri. Teman sejati akan menghargai keputusanamu.',
+                naraTip: 'Teknik "Broken Record": Ulangi penolakanmu dengan tenang tanpa perlu berdebat panjang.',
+                summary: 'Ketegasan asertif melindungi prinsip diri dari tekanan negatif lingkungan sosial.'
+            },
+            {
+                id: 'm8',
+                regionId: 'empathy_ocean',
+                title: 'Ketika Sahabat Berbeda Pendapat',
+                duration: '6 Menit',
+                xpReward: 60,
+                skillType: 'empathy',
+                badgeUnlock: 'b_empathy',
+                situation: 'Kamu dan sahabatmu, Bimo, harus menentukan tema pementasan seni. Kamu ingin drama komedi, sedangkan Bimo memilih musik klasik. Diskusi mulai memanas.',
+                question: 'Apa langkah penyelesaian konflik yang paling konstruktif?',
+                options: [
+                    { id: 'a', text: 'Menghentikan pembicaraan dan mendiamkannya selama seminggu.', score: 0 },
+                    { id: 'b', text: 'Mendengarkan alasan Bimo memilih musik, lalu menyampaikan pandanganmu untuk mencari kompromi jalan tengah.', score: 15, isBest: true },
+                    { id: 'c', text: 'Memaksa Bimo mengikuti kemauanmu karena kamu ketua kelompok.', score: 0 },
+                    { id: 'd', text: 'Mengambil jeda istirahat 10 menit agar emosi mereda sebelum berdiskusi kembali.', score: 12, isRecommended: true }
+                ],
+                feedback: 'Keren! Beda pendapat bukan berarti harus merusak persahabatan. Bernegosiasi dan berfokus pada titik temu adalah tanda kedewasaan emosional.',
+                naraTip: 'Gunakan kalimat "Aku merasa..." alih-alih "Kamu selalu..." agar teman tidak merasa diserang.',
+                summary: 'Konflik sosial dapat diubah menjadi dialog yang mempererat hubungan melalui negosiasi.'
+            },
+            {
+                id: 'm9',
+                regionId: 'balance_mountain',
+                title: 'Aku Sedang Kewalahan',
+                duration: '7 Menit',
+                xpReward: 70,
+                skillType: 'helpSeeking',
+                badgeUnlock: 'b_reflection',
+                situation: 'Minggu ini kamu memiliki 4 tugas tenggat bersamaan, jadwal latihan basket, dan harus menjaga adik di rumah. Kepalamu terasa sangat penuh dan lelah.',
+                question: 'Tindakan awal apa yang paling membantu meredakan rasa kewalahan (overwhelmed)?',
+                options: [
+                    { id: 'a', text: 'Menuliskan semua daftar tugas di kertas dan menentukan mana yang paling prioritas.', score: 15, isBest: true },
+                    { id: 'b', text: 'Mengabaikan semua tugas dan main game seharian agar pusing hilang.', score: 0 },
+                    { id: 'c', text: 'Bicara jujur pada orang tua/guru mengenai bebanmu dan meminta saran.', score: 12, isRecommended: true },
+                    { id: 'd', text: 'Membuat jadwal mikro bertahap 15 menitan untuk dicoba satu per satu.', score: 12, isRecommended: true }
+                ],
+                feedback: 'Langkah cerdas! Saat pikiran kewalahan, mengeluarkan beban dari kepala ke media tulisan (Brain Dump) membantu otak melihat masalah secara terstruktur.',
+                naraTip: 'Ingat prinsip: Satu langkah kecil lebih baik daripada tidak melangkah sama sekali!',
+                summary: 'Pengelolaan stres dimulai dengan memecah masalah besar menjadi bagian-bagian kecil yang terjangkau.'
+            },
+            {
+                id: 'm10',
+                regionId: 'balance_mountain',
+                title: 'Pahlawan Emosi (Final Test)',
+                duration: '8 Menit',
+                xpReward: 100,
+                skillType: 'regulation',
+                badgeUnlock: 'b_hero',
+                situation: 'Kamu menghadapi ujian kelulusan, sahabatmu pindah kota, dan ada kesalahpahaman keluarga. Kamu merasa cemas, sedih, sekaligus lelah secara bersamaan.',
+                question: 'Sebagai Pahlawan Emosi, bagaimana rantai pengelolaan emosional yang kamu terapkan?',
+                options: [
+                    { id: 'a', text: 'Napas tenang -> Namai emosi -> Terima perasaan -> Pilih strategi sehat -> Minta bantuan jika butuh.', score: 20, isBest: true },
+                    { id: 'b', text: 'Pura-pura bahagia di depan orang lain padahal menangis di kamar.', score: 2 },
+                    { id: 'c', text: 'Menyalahkan keadaan dan berhenti berusaha.', score: 0 },
+                    { id: 'd', text: 'Fokus pada apa yang bisa dikontrol dan serahkan sisanya pada orang dewasa tepercaya/Guru BK.', score: 18, isRecommended: true }
+                ],
+                feedback: 'Selamat! Kamu telah menguasai Rantai Keseimbangan Emosi! Kamu mengenali, menerima, mengendalikan respons, dan tidak ragu mencari bantuan saat membutuhkan.',
+                naraTip: 'Kamu luar biasa! Nara bangga atas perjalanan belajar emosimu sejauh ini.',
+                summary: 'Integrasi penuh dari pengenalan emosi, regulasi diri, empati, dan keberanian meminta bantuan.'
+            }
+        ];
+
+        // 4. Badges Definition
+        const BADGES = [
+            { id: 'b_explorer', name: 'Emotion Explorer', icon: 'compass', desc: 'Menyelesaikan misi pengenalan emosi dasar.', color: 'text-emerald-500 bg-emerald-100' },
+            { id: 'b_calm', name: 'Calm Thinker', icon: 'wind', desc: 'Menguasai strategi jeda dan regulasi emosi.', color: 'text-blue-500 bg-blue-100' },
+            { id: 'b_empathy', name: 'Empathy Star', icon: 'heart', desc: 'Menunjukkan empati dan kepedulian sosial.', color: 'text-pink-500 bg-pink-100' },
+            { id: 'b_brave', name: 'Brave Communicator', icon: 'message-circle', desc: 'Berani berkomunikasi dengan asertif dan jujur.', color: 'text-amber-500 bg-amber-100' },
+            { id: 'b_reflection', name: 'Reflection Master', icon: 'book-open', desc: 'Melakukan refleksi diri dan belajar dari pengalaman.', color: 'text-purple-500 bg-purple-100' },
+            { id: 'b_hero', name: 'Emotion Hero', icon: 'crown', desc: 'Menuntaskan petualangan Pahlawan Emosi puncak.', color: 'text-yellow-500 bg-yellow-100' }
+        ];
+
+        // 5. Preset Nara Questions & Knowledge Base
+        const NARA_PRESETS = [
+            { q: 'Bagaimana cara mengenali perasaanku?', a: 'Coba berhenti sejenak dan rasakan sensasi tubuhmu! Apakah dadamu terasa sesak? Ataukah wajahmu terasa hangat? Sensasi tubuh membantu kita menamai emosi seperti cemas, marah, atau gembira.' },
+            { q: 'Apa yang bisa kulakukan saat gugup?', a: 'Gugup itu hal normal! Coba lakukan teknik napas "Square Breathing": Hirup 4 detik, Tahan 4 detik, Hembuskan 4 detik, Tahan 4 detik. Lakukan 3 kali berturut-turut.' },
+            { q: 'Bagaimana menyampaikan rasa marah dengan baik?', a: 'Gunakan pesan "Aku" (I-Message). Contoh: "Aku merasa kecewa saat barangku diambil tanpa izin, lain kali tolong bilang dulu ya." Jangan lupa ambil jeda dulu sampai emosimu hangat, bukan membakar!' },
+            { q: 'Bagaimana mendukung teman yang sedih?', a: 'Cukup hadir di sampingnya dan katakan: "Aku ada di sini kalau kamu butuh teman cerita." Jangan terburu-buru menghakimi atau memaksanya ceria seketika.' },
+            { q: 'Kapan aku perlu meminta bantuan?', a: 'Jika perasaan sedih, cemas, atau marah terasa terlalu berat, berlangsung lama hingga mengganggu tidur/belajarmu, segera cerita ke Guru BK, orang tua, atau orang dewasa tepercaya ya.' }
+        ];
+
+        /* STATE ENGINE & HELPER FUNCTIONS */
+
+        // Local Storage Handler
+        function saveProgress() {
+            try {
+                localStorage.setItem('moodquest_player', JSON.stringify(playerProfile));
+            } catch (e) {
+                console.error("Storage save failed", e);
+            }
+        }
+
+        function loadProgress() {
+            try {
+                const data = localStorage.getItem('moodquest_player');
+                if (data) {
+                    playerProfile = { ...playerProfile, ...JSON.parse(data) };
+                }
+            } catch (e) {
+                console.error("Storage load failed", e);
+            }
+        }
+
+        // Show Toast Message
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            const toastMsg = document.getElementById('toast-message');
+            toastMsg.innerText = msg;
+            toast.classList.remove('opacity-0');
+            toast.classList.add('opacity-100');
+            setTimeout(() => {
+                toast.classList.remove('opacity-100');
+                toast.classList.add('opacity-0');
+            }, 2500);
+        }
+
+        // Show Modal Dialog (replacing native alert)
+        function showModal(title, body, iconName = 'info', actionText = 'Mengerti') {
+            document.getElementById('modal-title').innerText = title;
+            document.getElementById('modal-body').innerText = body;
+            const modalOverlay = document.getElementById('modal-overlay');
+            modalOverlay.classList.remove('hidden');
+            lucide.createIcons();
+        }
+
+        function closeModal() {
+            document.getElementById('modal-overlay').classList.add('hidden');
+        }
+
+        // Level & XP Logic
+        function addXP(amount) {
+            playerProfile.xp += amount;
+            // Level formula: level up every 100 XP
+            const newLevel = Math.floor(playerProfile.xp / 100) + 1;
+            if (newLevel > playerProfile.level) {
+                playerProfile.level = newLevel;
+                showModal('Level Up! 🎉', `Selamat! Kamu telah naik ke Level ${newLevel}! Teruslah menjelajahi Emotion World.`, 'award');
+            }
+            updateTopNav();
+            saveProgress();
+        }
+
+        function unlockBadge(badgeId) {
+            if (!playerProfile.badges.includes(badgeId)) {
+                playerProfile.badges.push(badgeId);
+                const badgeInfo = BADGES.find(b => b.id === badgeId);
+                if (badgeInfo) {
+                    showToast(`Lencana Baru Dibuka: ${badgeInfo.name}!`);
+                }
+                saveProgress();
+            }
+        }
+
+        // Navigation Controller
+        function navigateTo(screen, param = null) {
+            const main = document.getElementById('main-content');
+            const topNav = document.getElementById('top-nav');
+            const bottomNav = document.getElementById('bottom-nav');
+
+            // Toggle Navbars visibility based on screen
+            if (screen === 'splash' || screen === 'onboarding' || screen === 'avatar-setup') {
+                topNav.classList.add('hidden');
+                bottomNav.classList.add('hidden');
+            } else {
+                topNav.classList.remove('hidden');
+                bottomNav.classList.remove('hidden');
+                updateTopNav();
+            }
+
+            // Render view
+            switch (screen) {
+                case 'splash':
+                    main.innerHTML = renderSplash();
+                    break;
+                case 'onboarding':
+                    main.innerHTML = renderOnboarding();
+                    break;
+                case 'avatar-setup':
+                    main.innerHTML = renderAvatarSetup();
+                    break;
+                case 'dashboard':
+                    main.innerHTML = renderDashboard();
+                    break;
+                case 'map':
+                    main.innerHTML = renderMap();
+                    break;
+                case 'mission-detail':
+                    main.innerHTML = renderMissionDetail(param);
+                    break;
+                case 'mission-play':
+                    main.innerHTML = renderMissionPlay(param);
+                    break;
+                case 'mission-result':
+                    main.innerHTML = renderMissionResult(param);
+                    break;
+                case 'nara-chat':
+                    main.innerHTML = renderNaraChat();
+                    break;
+                case 'journal':
+                    main.innerHTML = renderJournal();
+                    break;
+                case 'badges':
+                    main.innerHTML = renderBadges();
+                    break;
+                case 'profile':
+                    main.innerHTML = renderProfile();
+                    break;
+                case 'about':
+                    main.innerHTML = renderAbout();
+                    break;
+                default:
+                    main.innerHTML = renderDashboard();
+            }
+
+            // Refresh Lucide Icons
+            lucide.createIcons();
+            // Scroll top
+            main.scrollTop = 0;
+        }
+
+        function updateTopNav() {
+            document.getElementById('nav-user-xp').innerText = `${playerProfile.xp} XP`;
+            document.getElementById('nav-user-level').innerText = `Lvl ${playerProfile.level}`;
+            document.getElementById('nav-avatar-icon').innerText = playerProfile.avatar;
+        }
+
+        /* SCREEN RENDERERS */
+
+        function renderSplash() {
+            return `
+            <div class="flex-1 bg-gradient-to-br from-purple-600 via-indigo-600 to-pink-500 text-white flex flex-col items-center justify-between p-6 text-center relative overflow-hidden">
+                <div class="absolute inset-0 bg-[radial-gradient(circle_at_top_right,_var(--tw-gradient-stops))] from-white/20 via-transparent to-transparent pointer-events-none"></div>
+                
+                <div class="pt-12 z-10 flex flex-col items-center">
+                    <div class="w-24 h-24 rounded-3xl bg-white/20 backdrop-blur-md flex items-center justify-center text-5xl mb-4 shadow-2xl border border-white/30 animate-bounce-gentle">
+                        ✨
+                    </div>
+                    <h1 class="font-display text-4xl font-extrabold tracking-wide mb-2 text-yellow-300 drop-shadow">MoodQuest AI</h1>
+                    <p class="text-purple-100 text-sm max-w-xs font-medium">"Kenali Emosimu, Taklukkan Tantanganmu!"</p>
+                </div>
+
+                <!-- Nara Character Welcome Illustration -->
+                <div class="z-10 bg-white/10 backdrop-blur-md p-6 rounded-3xl border border-white/20 my-6 max-w-xs w-full shadow-lg flex flex-col items-center">
+                    <div class="w-16 h-16 rounded-full bg-amber-300 text-purple-900 flex items-center justify-center text-3xl font-bold mb-3 shadow">
+                        🤖
+                    </div>
+                    <p class="text-xs text-purple-50 leading-relaxed italic">
+                        "Hai Petualang! Aku Nara, teman virtualmu. Bersama kita akan menjelajahi Emotion World!"
+                    </p>
+                </div>
+
+                <div class="w-full max-w-xs space-y-3 pb-8 z-10">
+                    <button onclick="navigateTo('onboarding')" class="w-full bg-amber-400 hover:bg-amber-300 text-purple-950 font-display font-bold py-3.5 rounded-2xl shadow-lg hover:shadow-xl transition flex items-center justify-center space-x-2 text-lg">
+                        <span>Mulai Petualangan</span>
+                        <i data-lucide="arrow-right" class="w-5 h-5"></i>
+                    </button>
+                    <button onclick="navigateTo('about')" class="w-full bg-white/10 hover:bg-white/20 text-white font-medium py-2.5 rounded-2xl transition text-sm backdrop-blur-sm">
+                        Tentang Game & BK
+                    </button>
+                </div>
+            </div>
+            `;
+        }
+
+        function renderOnboarding() {
+            return `
+            <div class="flex-1 bg-slate-50 p-6 flex flex-col justify-between">
+                <div class="space-y-6">
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-bold text-purple-600 bg-purple-100 px-3 py-1 rounded-full">Panduan Pembelajaran</span>
+                        <span class="text-xs text-slate-400">Hal 1 dari 2</span>
+                    </div>
+
+                    <div class="text-center space-y-2">
+                        <h2 class="font-display text-2xl font-bold text-slate-800">Selamat Datang di MoodQuest!</h2>
+                        <p class="text-xs text-slate-500 leading-relaxed">Aplikasi media Bimbingan dan Konseling (BK) untuk pengembangan diri remaja.</p>
+                    </div>
+
+                    <div class="space-y-3">
+                        <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-100 flex items-start space-x-3">
+                            <div class="p-2 bg-purple-100 text-purple-600 rounded-xl mt-1">
+                                <i data-lucide="heart-handshake" class="w-5 h-5"></i>
+                            </div>
+                            <div>
+                                <h4 class="font-semibold text-sm text-slate-800">Eksplorasi Aman</h4>
+                                <p class="text-xs text-slate-500 mt-0.5">Semua simulasi bersifat fiktif. Tidak ada jawaban yang diputus salah atau dipermalukan.</p>
+                            </div>
+                        </div>
+
+                        <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-100 flex items-start space-x-3">
+                            <div class="p-2 bg-blue-100 text-blue-600 rounded-xl mt-1">
+                                <i data-lucide="shield-alert" class="w-5 h-5"></i>
+                            </div>
+                            <div>
+                                <h4 class="font-semibold text-sm text-slate-800">Privasi Terjaga</h4>
+                                <p class="text-xs text-slate-500 mt-0.5">Kami tidak meminta identitas pribadi sensitif seperti alamat atau nomor telepon.</p>
+                            </div>
+                        </div>
+
+                        <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-100 flex items-start space-x-3">
+                            <div class="p-2 bg-amber-100 text-amber-600 rounded-xl mt-1">
+                                <i data-lucide="user-check" class="w-5 h-5"></i>
+                            </div>
+                            <div>
+                                <h4 class="font-semibold text-sm text-slate-800">Bukan Diagnostik</h4>
+                                <p class="text-xs text-slate-500 mt-0.5">Game ini adalah media refleksi edukatif, bukan pengganti konseling profesional bersama Guru BK.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="pt-6">
+                    <button onclick="navigateTo('avatar-setup')" class="w-full bg-purple-600 hover:bg-purple-700 text-white font-display font-bold py-3.5 rounded-2xl shadow-md transition text-center">
+                        Lanjut Buat Profil
+                    </button>
+                </div>
+            </div>
+            `;
+        }
+
+        function renderAvatarSetup() {
+            const avatars = ['🦊', '🐱', '🐶', '🐼', '🦁', '🤖', '👑', '🚀'];
+            
+            return `
+            <div class="flex-1 bg-slate-50 p-6 flex flex-col justify-between">
+                <div class="space-y-6">
+                    <div>
+                        <h2 class="font-display text-2xl font-bold text-slate-800">Pilih Karaktermu</h2>
+                        <p class="text-xs text-slate-500 mt-1">Gunakan nama panggilan keren yang kamu sukai!</p>
+                    </div>
+
+                    <div class="space-y-4">
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">Nama Panggilan</label>
+                            <input type="text" id="input-nickname" value="${playerProfile.nickname}" placeholder="Contoh: Alex, Rara..." class="w-full px-4 py-3 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-purple-500 text-sm">
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-2">Pilih Avatar Game</label>
+                            <div class="grid grid-cols-4 gap-3">
+                                ${avatars.map(av => `
+                                    <button onclick="selectAvatar('${av}')" id="av-${av}" class="avatar-option h-16 rounded-2xl bg-white border-2 border-slate-200 text-2xl flex items-center justify-center hover:border-purple-500 transition ${playerProfile.avatar === av ? 'border-purple-600 bg-purple-50 ring-2 ring-purple-400' : ''}">
+                                        ${av}
+                                    </button>
+                                `).join('')}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <button onclick="confirmProfile()" class="w-full bg-purple-600 hover:bg-purple-700 text-white font-display font-bold py-3.5 rounded-2xl shadow-md transition text-center mt-6">
+                    Mulai Petualangan! 🚀
+                </button>
+            </div>
+            `;
+        }
+
+        function selectAvatar(av) {
+            playerProfile.avatar = av;
+            document.querySelectorAll('.avatar-option').forEach(el => {
+                el.classList.remove('border-purple-600', 'bg-purple-50', 'ring-2', 'ring-purple-400');
+            });
+            document.getElementById(`av-${av}`).classList.add('border-purple-600', 'bg-purple-50', 'ring-2', 'ring-purple-400');
+        }
+
+        function confirmProfile() {
+            const name = document.getElementById('input-nickname').value.trim();
+            if (name) playerProfile.nickname = name;
+            saveProgress();
+            navigateTo('dashboard');
+        }
+
+        function renderDashboard() {
+            const completedCount = playerProfile.completedMissions.length;
+            const totalMissions = MISSIONS.length;
+            const progressPct = Math.round((completedCount / totalMissions) * 100);
+
+            return `
+            <div class="p-5 space-y-5 bg-slate-50 min-h-full">
+                <!-- Welcome Banner -->
+                <div class="bg-gradient-to-r from-purple-600 to-indigo-600 rounded-3xl p-5 text-white shadow-lg relative overflow-hidden">
+                    <div class="flex items-center space-x-4 z-10 relative">
+                        <div class="w-14 h-14 rounded-2xl bg-white/20 backdrop-blur-md flex items-center justify-center text-3xl border border-white/30 shadow">
+                            ${playerProfile.avatar}
+                        </div>
+                        <div>
+                            <h2 class="font-display text-xl font-bold text-yellow-300">Halo, ${playerProfile.nickname}! 👋</h2>
+                            <p class="text-xs text-purple-100 mt-0.5">Siap menjelajahi emosimu hari ini?</p>
+                        </div>
+                    </div>
+
+                    <!-- Progress Bar -->
+                    <div class="mt-4 pt-3 border-t border-white/20 z-10 relative">
+                        <div class="flex justify-between text-xs text-purple-200 font-medium mb-1">
+                            <span>Progres Petualangan</span>
+                            <span>${completedCount}/${totalMissions} Misi (${progressPct}%)</span>
+                        </div>
+                        <div class="w-full h-2.5 bg-black/20 rounded-full overflow-hidden">
+                            <div class="h-full bg-yellow-400 rounded-full transition-all duration-500" style="width: ${progressPct}%"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Quick Action Buttons Grid -->
+                <div class="grid grid-cols-2 gap-3">
+                    <button onclick="navigateTo('map')" class="bg-white p-4 rounded-2xl shadow-sm border border-slate-100 hover:border-purple-300 transition text-left flex flex-col justify-between h-28 group">
+                        <div class="w-10 h-10 rounded-xl bg-purple-100 text-purple-600 flex items-center justify-center group-hover:scale-105 transition">
+                            <i data-lucide="map-pin" class="w-5 h-5"></i>
+                        </div>
+                        <div>
+                            <h3 class="font-display font-bold text-slate-800 text-sm">Peta Misi</h3>
+                            <p class="text-[11px] text-slate-400">Jelajahi 5 Wilayah</p>
+                        </div>
+                    </button>
+
+                    <button onclick="navigateTo('nara-chat')" class="bg-white p-4 rounded-2xl shadow-sm border border-slate-100 hover:border-purple-300 transition text-left flex flex-col justify-between h-28 group">
+                        <div class="w-10 h-10 rounded-xl bg-amber-100 text-amber-600 flex items-center justify-center group-hover:scale-105 transition">
+                            <i data-lucide="bot" class="w-5 h-5"></i>
+                        </div>
+                        <div>
+                            <h3 class="font-display font-bold text-slate-800 text-sm">Temui Nara AI</h3>
+                            <p class="text-[11px] text-slate-400">Curhat & Konsultasi</p>
+                        </div>
+                    </button>
+
+                    <button onclick="navigateTo('journal')" class="bg-white p-4 rounded-2xl shadow-sm border border-slate-100 hover:border-purple-300 transition text-left flex flex-col justify-between h-28 group">
+                        <div class="w-10 h-10 rounded-xl bg-teal-100 text-teal-600 flex items-center justify-center group-hover:scale-105 transition">
+                            <i data-lucide="book-open" class="w-5 h-5"></i>
+                        </div>
+                        <div>
+                            <h3 class="font-display font-bold text-slate-800 text-sm">Jurnal Emosi</h3>
+                            <p class="text-[11px] text-slate-400">Catat Perasaanmu</p>
+                        </div>
+                    </button>
+
+                    <button onclick="navigateTo('badges')" class="bg-white p-4 rounded-2xl shadow-sm border border-slate-100 hover:border-purple-300 transition text-left flex flex-col justify-between h-28 group">
+                        <div class="w-10 h-10 rounded-xl bg-pink-100 text-pink-600 flex items-center justify-center group-hover:scale-105 transition">
+                            <i data-lucide="award" class="w-5 h-5"></i>
+                        </div>
+                        <div>
+                            <h3 class="font-display font-bold text-slate-800 text-sm">Koleksi Lencana</h3>
+                            <p class="text-[11px] text-slate-400">${playerProfile.badges.length} Dibuka</p>
+                        </div>
+                    </button>
+                </div>
+
+                <!-- Featured Next Mission Suggestion -->
+                <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-100 space-y-3">
+                    <div class="flex items-center justify-between">
+                        <h3 class="font-display font-bold text-slate-800 text-sm flex items-center gap-1.5">
+                            <i data-lucide="compass" class="w-4 h-4 text-purple-600"></i> Rekomendasi Misi
+                        </h3>
+                        <span class="text-[10px] bg-purple-100 text-purple-700 px-2 py-0.5 rounded-full font-bold">Langkah Selanjutnya</span>
+                    </div>
+
+                    ${renderRecommendedMissionCard()}
+                </div>
+            </div>
+            `;
+        }
+
+        function renderRecommendedMissionCard() {
+            // Find first uncompleted mission
+            const nextMission = MISSIONS.find(m => !playerProfile.completedMissions.includes(m.id)) || MISSIONS[0];
+            const region = REGIONS.find(r => r.id === nextMission.regionId);
+
+            return `
+            <div class="bg-gradient-to-r ${region.color} p-4 rounded-xl text-white flex items-center justify-between shadow">
+                <div class="space-y-1">
+                    <span class="text-[10px] bg-white/20 px-2 py-0.5 rounded-full font-medium uppercase tracking-wider">${region.name}</span>
+                    <h4 class="font-bold text-sm leading-tight">${nextMission.title}</h4>
+                    <p class="text-xs text-white/90 line-clamp-1">${nextMission.situation}</p>
+                </div>
+                <button onclick="navigateTo('mission-detail', '${nextMission.id}')" class="ml-3 px-3 py-2 bg-white text-slate-800 font-bold text-xs rounded-xl hover:bg-amber-300 transition shrink-0 shadow">
+                    Main
+                </button>
+            </div>
+            `;
+        }
+
+        function renderMap() {
+            return `
+            <div class="p-5 space-y-4 bg-slate-50 min-h-full">
+                <div>
+                    <h2 class="font-display text-2xl font-bold text-slate-800">Emotion World</h2>
+                    <p class="text-xs text-slate-500">Pilih wilayah yang ingin kamu jelajahi untuk memulai tantangan!</p>
+                </div>
+
+                <div class="space-y-3">
+                    ${REGIONS.map((reg, idx) => {
+                        const regionMissions = MISSIONS.filter(m => m.regionId === reg.id);
+                        const completedInRegion = regionMissions.filter(m => playerProfile.completedMissions.includes(m.id)).length;
+                        
+                        return `
+                        <div class="bg-white rounded-2xl p-4 border border-slate-100 shadow-sm hover:shadow-md transition">
+                            <div class="flex items-start justify-between">
+                                <div class="flex items-center space-x-3">
+                                    <div class="w-12 h-12 rounded-2xl bg-gradient-to-tr ${reg.color} text-white flex items-center justify-center shadow">
+                                        <i data-lucide="${reg.icon}" class="w-6 h-6"></i>
+                                    </div>
+                                    <div>
+                                        <h3 class="font-display font-bold text-slate-800 text-base">${reg.name}</h3>
+                                        <p class="text-xs text-purple-600 font-medium">${reg.theme}</p>
+                                    </div>
+                                </div>
+                                <span class="text-xs font-bold text-slate-500 bg-slate-100 px-2.5 py-1 rounded-full">
+                                    ${completedInRegion}/${regionMissions.length} Misi
+                                </span>
+                            </div>
+
+                            <p class="text-xs text-slate-500 mt-2 line-clamp-2">${reg.description}</p>
+
+                            <div class="mt-3 pt-3 border-t border-slate-100 flex items-center justify-between">
+                                <div class="flex -space-x-1">
+                                    ${regionMissions.map(m => `
+                                        <div class="w-6 h-6 rounded-full border-2 border-white flex items-center justify-center text-[10px] font-bold ${playerProfile.completedMissions.includes(m.id) ? 'bg-emerald-500 text-white' : 'bg-slate-200 text-slate-600'}">
+                                            ${playerProfile.completedMissions.includes(m.id) ? '✓' : ''}
+                                        </div>
+                                    `).join('')}
+                                </div>
+                                <button onclick="showRegionMissions('${reg.id}')" class="text-xs font-bold text-purple-600 hover:text-purple-800 flex items-center space-x-1">
+                                    <span>Lihat Misi</span>
+                                    <i data-lucide="chevron-right" class="w-4 h-4"></i>
+                                </button>
+                            </div>
+                        </div>
+                        `;
+                    }).join('')}
+                </div>
+            </div>
+            `;
+        }
+
+        function showRegionMissions(regionId) {
+            const regionMissions = MISSIONS.filter(m => m.regionId === regionId);
+            const reg = REGIONS.find(r => r.id === regionId);
+
+            let html = `
+            <div class="p-5 space-y-4 bg-slate-50 min-h-full">
+                <button onclick="navigateTo('map')" class="flex items-center space-x-1 text-xs font-semibold text-purple-600 mb-2">
+                    <i data-lucide="arrow-left" class="w-4 h-4"></i>
+                    <span>Kembali ke Peta</span>
+                </button>
+
+                <div class="bg-gradient-to-r ${reg.color} p-4 rounded-2xl text-white shadow">
+                    <h2 class="font-display text-xl font-bold">${reg.name}</h2>
+                    <p class="text-xs text-white/90 mt-1">${reg.description}</p>
+                </div>
+
+                <div class="space-y-3">
+                    ${regionMissions.map(m => {
+                        const isDone = playerProfile.completedMissions.includes(m.id);
+                        return `
+                        <div class="bg-white p-4 rounded-2xl border border-slate-100 shadow-sm flex items-center justify-between">
+                            <div class="space-y-1">
+                                <div class="flex items-center space-x-2">
+                                    <h4 class="font-bold text-sm text-slate-800">${m.title}</h4>
+                                    ${isDone ? '<span class="text-[10px] bg-emerald-100 text-emerald-700 px-2 py-0.5 rounded-full font-bold">Selesai ✓</span>' : ''}
+                                </div>
+                                <p class="text-xs text-slate-500 line-clamp-1">${m.situation}</p>
+                                <div class="flex items-center space-x-3 text-[11px] text-slate-400">
+                                    <span class="flex items-center"><i data-lucide="clock" class="w-3 h-3 mr-1"></i>${m.duration}</span>
+                                    <span class="flex items-center"><i data-lucide="award" class="w-3 h-3 mr-1 text-amber-500"></i>+${m.xpReward} XP</span>
+                                </div>
+                            </div>
+                            <button onclick="navigateTo('mission-detail', '${m.id}')" class="px-3.5 py-2 rounded-xl text-xs font-bold shadow ${isDone ? 'bg-slate-100 text-slate-700 hover:bg-slate-200' : 'bg-purple-600 text-white hover:bg-purple-700'}">
+                                ${isDone ? 'Ulang' : 'Mulai'}
+                            </button>
+                        </div>
+                        `;
+                    }).join('')}
+                </div>
+            </div>
+            `;
+
+            document.getElementById('main-content').innerHTML = html;
+            lucide.createIcons();
+        }
+
+        function renderMissionDetail(missionId) {
+            const mission = MISSIONS.find(m => m.id === missionId);
+            const region = REGIONS.find(r => r.id === mission.regionId);
+
+            return `
+            <div class="p-6 space-y-6 bg-slate-50 min-h-full flex flex-col justify-between">
+                <div class="space-y-4">
+                    <button onclick="navigateTo('map')" class="flex items-center space-x-1 text-xs font-semibold text-purple-600">
+                        <i data-lucide="arrow-left" class="w-4 h-4"></i>
+                        <span>Kembali</span>
+                    </button>
+
+                    <div class="bg-white p-5 rounded-2xl border border-slate-100 shadow-sm space-y-3">
+                        <span class="text-[10px] font-bold bg-purple-100 text-purple-700 px-2.5 py-1 rounded-full uppercase">${region.name}</span>
+                        <h2 class="font-display text-xl font-bold text-slate-800">${mission.title}</h2>
+                        
+                        <div class="pt-2 border-t border-slate-100 space-y-2">
+                            <div class="flex items-center text-xs text-slate-600 space-x-2">
+                                <i data-lucide="target" class="w-4 h-4 text-purple-500"></i>
+                                <span><b>Fokus BK:</b> ${getSkillTitle(mission.skillType)}</span>
+                            </div>
+                            <div class="flex items-center text-xs text-slate-600 space-x-2">
+                                <i data-lucide="award" class="w-4 h-4 text-amber-500"></i>
+                                <span><b>Hadiah:</b> ${mission.xpReward} XP</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Story Introduction Box -->
+                    <div class="bg-purple-50 p-4 rounded-2xl border border-purple-100 text-slate-700 space-y-2">
+                        <h3 class="font-bold text-xs text-purple-800 flex items-center gap-1.5">
+                            <i data-lucide="book-open" class="w-4 h-4"></i> Cerita Pembuka
+                        </h3>
+                        <p class="text-xs leading-relaxed italic text-slate-600">"${mission.situation}"</p>
+                    </div>
+                </div>
+
+                <button onclick="navigateTo('mission-play', '${mission.id}')" class="w-full bg-purple-600 hover:bg-purple-700 text-white font-display font-bold py-3.5 rounded-2xl shadow-md transition flex items-center justify-center space-x-2 text-sm">
+                    <span>Mulai Tantangan Misi</span>
+                    <i data-lucide="play" class="w-4 h-4"></i>
+                </button>
+            </div>
+            `;
+        }
+
+        function renderMissionPlay(missionId) {
+            const mission = MISSIONS.find(m => m.id === missionId);
+
+            return `
+            <div class="p-5 space-y-5 bg-slate-50 min-h-full flex flex-col justify-between">
+                <div class="space-y-4">
+                    <!-- Top Progress Info -->
+                    <div class="flex justify-between items-center text-xs text-slate-400 border-b border-slate-200 pb-2">
+                        <span>Misi Interaktif BK</span>
+                        <span class="font-bold text-purple-600">${mission.title}</span>
+                    </div>
+
+                    <!-- Situation Card -->
+                    <div class="bg-white p-4 rounded-2xl border border-slate-100 shadow-sm space-y-2">
+                        <p class="text-xs text-slate-600 leading-relaxed">${mission.situation}</p>
+                    </div>
+
+                    <!-- Dynamic Question -->
+                    <div class="bg-purple-700 text-white p-4 rounded-2xl shadow-md space-y-1">
+                        <span class="text-[10px] text-purple-200 font-bold uppercase tracking-wider">Pertanyaan Tantangan</span>
+                        <h3 class="font-display font-bold text-sm leading-snug">${mission.question}</h3>
+                    </div>
+
+                    <!-- Options List -->
+                    <div class="space-y-2.5">
+                        ${mission.options.map((opt, idx) => `
+                            <button onclick="submitMissionChoice('${mission.id}', '${opt.id}')" class="w-full bg-white hover:bg-purple-50 hover:border-purple-300 border border-slate-200 p-3.5 rounded-2xl text-left transition shadow-sm flex items-start space-x-3 group">
+                                <span class="w-6 h-6 rounded-full bg-slate-100 text-slate-600 font-bold text-xs flex items-center justify-center shrink-0 group-hover:bg-purple-600 group-hover:text-white transition">
+                                    ${String.fromCharCode(65 + idx)}
+                                </span>
+                                <span class="text-xs text-slate-700 font-medium pt-0.5 leading-snug">${opt.text}</span>
+                            </button>
+                        `).join('')}
+                    </div>
+                </div>
+
+                <!-- Nara Tip Floating Card -->
+                <div class="bg-amber-50 border border-amber-200 p-3 rounded-2xl flex items-center space-x-3 shadow-sm">
+                    <div class="text-2xl">🤖</div>
+                    <p class="text-[11px] text-amber-900 leading-tight">
+                        <b>Catatan Nara:</b> Pilihlah respons yang menurutmu paling aman dan paling menenangkan.
+                    </p>
+                </div>
+            </div>
+            `;
+        }
+
+        function submitMissionChoice(missionId, choiceId) {
+            const mission = MISSIONS.find(m => m.id === missionId);
+            const selectedOpt = mission.options.find(o => o.id === choiceId);
+
+            // Grant XP and mark completion
+            if (!playerProfile.completedMissions.includes(missionId)) {
+                playerProfile.completedMissions.push(missionId);
+                addXP(mission.xpReward);
+                
+                // Unlock associated badge if available
+                if (mission.badgeUnlock) {
+                    unlockBadge(mission.badgeUnlock);
+                }
+
+                // Increase Skill score
+                if (playerProfile.skillsProgress[mission.skillType] !== undefined) {
+                    playerProfile.skillsProgress[mission.skillType] += 20;
+                }
+            }
+
+            saveProgress();
+
+            // Navigate to results screen with choice context
+            navigateTo('mission-result', { mission, selectedOpt });
+        }
+
+        function renderMissionResult(data) {
+            const { mission, selectedOpt } = data;
+
+            return `
+            <div class="p-6 space-y-5 bg-slate-50 min-h-full flex flex-col justify-between">
+                <div class="space-y-4">
+                    <!-- Status Header -->
+                    <div class="text-center space-y-2">
+                        <div class="w-16 h-16 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center text-3xl mx-auto shadow-sm">
+                            🌟
+                        </div>
+                        <h2 class="font-display text-xl font-bold text-slate-800">Misi Selesai!</h2>
+                        <p class="text-xs text-slate-500">Umpan Balik Edukasi Bimbingan Konseling</p>
+                    </div>
+
+                    <!-- Selected Option Summary -->
+                    <div class="bg-white p-4 rounded-2xl border border-slate-100 shadow-sm space-y-1">
+                        <span class="text-[10px] text-slate-400 font-bold uppercase">Pilihanmu:</span>
+                        <p class="text-xs font-semibold text-slate-700">"${selectedOpt.text}"</p>
+                    </div>
+
+                    <!-- Educational Feedback from BK Concept -->
+                    <div class="bg-purple-50 p-4 rounded-2xl border border-purple-100 space-y-2">
+                        <div class="flex items-center space-x-2 text-purple-800 font-bold text-xs">
+                            <i data-lucide="check-circle" class="w-4 h-4 text-purple-600"></i>
+                            <span>Umpan Balik Nara</span>
+                        </div>
+                        <p class="text-xs text-slate-700 leading-relaxed">${mission.feedback}</p>
+                    </div>
+
+                    <!-- Summary Learning Point -->
+                    <div class="bg-amber-50 p-4 rounded-2xl border border-amber-200 space-y-1">
+                        <span class="text-[10px] font-bold text-amber-800 uppercase">Intisari Pembelajaran</span>
+                        <p class="text-xs text-amber-900">${mission.summary}</p>
+                    </div>
+                </div>
+
+                <div class="space-y-2 pt-4">
+                    <button onclick="navigateTo('map')" class="w-full bg-purple-600 hover:bg-purple-700 text-white font-display font-bold py-3.5 rounded-2xl shadow-md transition text-center text-sm">
+                        Lanjutkan Petualangan 🗺️
+                    </button>
+                    <button onclick="navigateTo('journal')" class="w-full bg-white hover:bg-slate-100 text-slate-700 font-semibold py-2.5 rounded-2xl border border-slate-200 transition text-center text-xs">
+                        Tuliskan di Jurnal Emosi 📝
+                    </button>
+                </div>
+            </div>
+            `;
+        }
+
+        function renderNaraChat() {
+            return `
+            <div class="flex-1 bg-slate-100 flex flex-col justify-between h-full relative">
+                <!-- Chat Header -->
+                <div class="bg-white px-4 py-3 border-b border-slate-200 flex items-center justify-between shadow-sm z-10">
+                    <div class="flex items-center space-x-3">
+                        <div class="w-10 h-10 rounded-full bg-purple-100 text-purple-600 flex items-center justify-center text-2xl border border-purple-200">
+                            🤖
+                        </div>
+                        <div>
+                            <h3 class="font-display font-bold text-slate-800 text-sm">Nara AI Companion</h3>
+                            <p class="text-[10px] text-emerald-600 font-medium flex items-center">
+                                <span class="w-2 h-2 rounded-full bg-emerald-500 mr-1 animate-pulse"></span> Mode BK Interaktif
+                            </p>
+                        </div>
+                    </div>
+                    <button onclick="showNaraInfo()" class="text-slate-400 hover:text-purple-600 p-1">
+                        <i data-lucide="help-circle" class="w-5 h-5"></i>
+                    </button>
+                </div>
+
+                <!-- Chat Messages Area -->
+                <div id="chat-messages" class="flex-1 p-4 overflow-y-auto space-y-3">
+                    <!-- Initial Welcome Message from Nara -->
+                    <div class="flex items-start space-x-2">
+                        <div class="w-8 h-8 rounded-full bg-purple-100 text-purple-600 flex items-center justify-center text-lg shrink-0 mt-1">
+                            🤖
+                        </div>
+                        <div class="bg-white p-3.5 rounded-2xl rounded-tl-none shadow-sm border border-slate-100 max-w-[80%] space-y-1">
+                            <p class="text-xs text-slate-700 leading-relaxed">
+                                Hai <b>${playerProfile.nickname}</b>! Aku Nara. Kamu bisa menanyakan apapun tentang emosi, rasa cemas, atau hubungan pertemanan di sini. Tidak ada emosi yang salah ya!
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Quick Prompt Chips -->
+                <div class="px-4 py-2 bg-slate-50 border-t border-slate-200 overflow-x-auto flex space-x-2 scrollbar-none">
+                    ${NARA_PRESETS.map((p, idx) => `
+                        <button onclick="sendQuickPrompt(${idx})" class="text-[11px] bg-white hover:bg-purple-50 text-purple-700 border border-purple-200 px-3 py-1.5 rounded-full shrink-0 shadow-sm font-medium">
+                            ${p.q}
+                        </button>
+                    `).join('')}
+                </div>
+
+                <!-- Input Box -->
+                <div class="p-3 bg-white border-t border-slate-200 flex items-center space-x-2">
+                    <input type="text" id="chat-input" placeholder="Tanyakan pada Nara..." onkeypress="handleChatKeyPress(event)" class="flex-1 bg-slate-100 border-none px-4 py-2.5 rounded-full text-xs focus:outline-none focus:ring-2 focus:ring-purple-500">
+                    <button onclick="sendChatMessage()" class="w-10 h-10 rounded-full bg-purple-600 hover:bg-purple-700 text-white flex items-center justify-center shrink-0 shadow transition">
+                        <i data-lucide="send" class="w-4 h-4"></i>
+                    </button>
+                </div>
+            </div>
+            `;
+        }
+
+        function showNaraInfo() {
+            showModal(
+                'Tentang Nara AI',
+                'Nara adalah pendamping virtual Bimbingan Konseling yang dirancang ramah, empatik, dan tidak menghakimi. Nara menggunakan kombinasi teknologi AI Gemini dan repositori pengetahuan BK terstruktur.',
+                'bot'
+            );
+        }
+
+        function sendQuickPrompt(idx) {
+            const preset = NARA_PRESETS[idx];
+            appendChatMessage('user', preset.q);
+            
+            // Simulating short typing delay
+            setTimeout(() => {
+                appendChatMessage('nara', preset.a);
+            }, 500);
+        }
+
+        function handleChatKeyPress(e) {
+            if (e.key === 'Enter') sendChatMessage();
+        }
+
+        // Real Gemini API Call Function with Fallback
+        async function fetchGeminiNaraResponse(userQuery) {
+            const apiKey = ""; // Built-in Gemini runtime key support
+            const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
+
+            const systemPrompt = `
+                Kamu adalah Nara, pendamping virtual Bimbingan dan Konseling (BK) untuk siswa SMP/SMA dalam game edukasi "MoodQuest AI".
+                Aturan Karakter:
+                1. Gunakan Bahasa Indonesia yang ramah, santun, hangat, dan empati (Gunakan sapaan Kamu/Petualang).
+                2. Tidak menghakimi emosi pengguna (validasi perasaannya).
+                3. Jangan pernah memberikan diagnosis medis/psikologis.
+                4. Berikan maksimal 2-3 langkah praktis pengelolaan emosi yang mudah dicoba.
+                5. Jika pengguna terindikasi dalam bahaya perundungan berat atau menyakiti diri, sarankan bicara dengan Guru BK atau orang tua.
+                6. Jawab secara ringkas (maksimal 2-3 paragraf pendek).
+            `;
+
+            const payload = {
+                contents: [{ parts: [{ text: userQuery }] }],
+                systemInstruction: { parts: [{ text: systemPrompt }] }
+            };
+
+            try {
+                const res = await fetch(apiUrl, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+
+                if (!res.ok) throw new Error("API request status " + res.status);
+
+                const data = await res.json();
+                const text = data.candidates?.[0]?.content?.parts?.[0]?.text;
+                if (text) return text;
+                throw new Error("No text candidate returned");
+            } catch (err) {
+                console.warn("Gemini API fallback to smart rule response:", err);
+                // Smart Fallback Rule Response
+                return `Terima kasih sudah menceritakannya padaku. Merasakan emosi tersebut sangatlah wajar. Cobalah untuk mengambil 3 kali napas perlahan dan membicarakannya dengan orang dewasa tepercaya atau Guru BK di sekolahmu ya!`;
+            }
+        }
+
+        async function sendChatMessage() {
+            const input = document.getElementById('chat-input');
+            const query = input.value.trim();
+            if (!query) return;
+
+            input.value = '';
+            appendChatMessage('user', query);
+
+            // Typing Indicator
+            const typingId = appendTypingIndicator();
+
+            // Fetch AI Response
+            const aiReply = await fetchGeminiNaraResponse(query);
+            removeTypingIndicator(typingId);
+            appendChatMessage('nara', aiReply);
+        }
+
+        function appendChatMessage(sender, text) {
+            const container = document.getElementById('chat-messages');
+            if (!container) return;
+
+            const isUser = sender === 'user';
+            const msgHtml = `
+            <div class="flex items-start space-x-2 ${isUser ? 'flex-row-reverse space-x-reverse' : ''}">
+                <div class="w-8 h-8 rounded-full ${isUser ? 'bg-amber-200 text-purple-900' : 'bg-purple-100 text-purple-600'} flex items-center justify-center text-sm font-bold shrink-0 mt-1">
+                    ${isUser ? playerProfile.avatar : '🤖'}
+                </div>
+                <div class="${isUser ? 'bg-purple-600 text-white rounded-tr-none' : 'bg-white text-slate-700 rounded-tl-none border border-slate-100'} p-3.5 rounded-2xl shadow-sm max-w-[80%] space-y-1">
+                    <p class="text-xs leading-relaxed whitespace-pre-line">${text}</p>
+                </div>
+            </div>
+            `;
+
+            container.insertAdjacentHTML('beforeend', msgHtml);
+            container.scrollTop = container.scrollHeight;
+        }
+
+        function appendTypingIndicator() {
+            const container = document.getElementById('chat-messages');
+            const id = 'typing-' + Date.now();
+            const typingHtml = `
+            <div id="${id}" class="flex items-start space-x-2">
+                <div class="w-8 h-8 rounded-full bg-purple-100 text-purple-600 flex items-center justify-center text-sm shrink-0 mt-1">🤖</div>
+                <div class="bg-white p-3 rounded-2xl rounded-tl-none border border-slate-100 shadow-sm flex items-center space-x-1">
+                    <div class="w-2 h-2 rounded-full bg-purple-400 animate-bounce"></div>
+                    <div class="w-2 h-2 rounded-full bg-purple-400 animate-bounce [animation-delay:0.2s]"></div>
+                    <div class="w-2 h-2 rounded-full bg-purple-400 animate-bounce [animation-delay:0.4s]"></div>
+                </div>
+            </div>
+            `;
+            container.insertAdjacentHTML('beforeend', typingHtml);
+            container.scrollTop = container.scrollHeight;
+            return id;
+        }
+
+        function removeTypingIndicator(id) {
+            const el = document.getElementById(id);
+            if (el) el.remove();
+        }
+
+        function renderJournal() {
+            const entries = playerProfile.journalEntries || [];
+
+            return `
+            <div class="p-5 space-y-5 bg-slate-50 min-h-full">
+                <div>
+                    <h2 class="font-display text-2xl font-bold text-slate-800">Jurnal Emosi</h2>
+                    <p class="text-xs text-slate-500">Ruang refleksi pribadi untuk mencatat perasaan dan pengalaman belajarmu.</p>
+                </div>
+
+                <!-- Add New Journal Entry Form -->
+                <div class="bg-white p-4 rounded-2xl border border-slate-100 shadow-sm space-y-3">
+                    <h3 class="font-display font-bold text-sm text-slate-800 flex items-center gap-1.5">
+                        <i data-lucide="edit-3" class="w-4 h-4 text-purple-600"></i> Catat Refleksi Hari Ini
+                    </h3>
+
+                    <div>
+                        <label class="block text-[11px] font-semibold text-slate-600 mb-1">Apa emosi utamamu hari ini?</label>
+                        <div class="flex space-x-2 overflow-x-auto py-1">
+                            ${['😊 Senang', '😔 Sedih', '😡 Marah', '😰 Cemas', '😌 Tenang', '😯 Terkejut'].map(e => `
+                                <button type="button" onclick="selectJournalEmotion('${e}')" class="journal-emo-btn text-xs bg-slate-100 hover:bg-purple-100 border border-slate-200 px-3 py-1.5 rounded-full shrink-0">
+                                    ${e}
+                                </button>
+                            `).join('')}
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-[11px] font-semibold text-slate-600 mb-1">Strategi apa yang ingin kamu coba?</label>
+                        <textarea id="journal-text" rows="2" placeholder="Contoh: Tarik napas 3 kali saat merasa gugup..." class="w-full text-xs p-3 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-purple-500"></textarea>
+                    </div>
+
+                    <button onclick="saveJournalEntry()" class="w-full bg-purple-600 hover:bg-purple-700 text-white font-bold py-2.5 rounded-xl text-xs shadow transition">
+                        Simpan Catatan Refleksi
+                    </button>
+                </div>
+
+                <!-- Saved Entries History -->
+                <div class="space-y-3">
+                    <h3 class="font-display font-bold text-sm text-slate-800">Riwayat Refleksi (${entries.length})</h3>
+                    ${entries.length === 0 ? `
+                        <div class="text-center py-8 bg-white rounded-2xl border border-dashed border-slate-200">
+                            <p class="text-xs text-slate-400">Belum ada catatan refleksi. Mulai catat hari ini!</p>
+                        </div>
+                    ` : entries.map((ent, idx) => `
+                        <div class="bg-white p-4 rounded-2xl border border-slate-100 shadow-sm space-y-1 relative">
+                            <div class="flex justify-between items-center text-[10px] text-slate-400">
+                                <span>${ent.date}</span>
+                                <button onclick="deleteJournalEntry(${idx})" class="text-red-400 hover:text-red-600">Hapus</button>
+                            </div>
+                            <span class="inline-block text-xs font-bold text-purple-700 bg-purple-50 px-2 py-0.5 rounded-full">${ent.emotion}</span>
+                            <p class="text-xs text-slate-600 mt-1">${ent.note}</p>
+                        </div>
+                    `).join('')}
+                </div>
+            </div>
+            `;
+        }
+
+        let selectedJournalEmotion = '😊 Senang';
+
+        function selectJournalEmotion(emo) {
+            selectedJournalEmotion = emo;
+            document.querySelectorAll('.journal-emo-btn').forEach(btn => {
+                btn.classList.remove('bg-purple-600', 'text-white');
+                btn.classList.add('bg-slate-100');
+            });
+            event.target.classList.remove('bg-slate-100');
+            event.target.classList.add('bg-purple-600', 'text-white');
+        }
+
+        function saveJournalEntry() {
+            const note = document.getElementById('journal-text').value.trim();
+            if (!note) {
+                showModal('Peringatan', 'Harap isi catatan refleksi terlebih dahulu.', 'alert-circle');
+                return;
+            }
+
+            const newEntry = {
+                date: new Date().toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' }),
+                emotion: selectedJournalEmotion,
+                note: note
+            };
+
+            playerProfile.journalEntries.unshift(newEntry);
+            saveProgress();
+            showToast('Refleksi berhasil disimpan!');
+            navigateTo('journal');
+        }
+
+        function deleteJournalEntry(idx) {
+            playerProfile.journalEntries.splice(idx, 1);
+            saveProgress();
+            navigateTo('journal');
+        }
+
+        function renderBadges() {
+            return `
+            <div class="p-5 space-y-4 bg-slate-50 min-h-full">
+                <div>
+                    <h2 class="font-display text-2xl font-bold text-slate-800">Koleksi Lencana</h2>
+                    <p class="text-xs text-slate-500">Pencapaian atas ketekunanmu mempelajari pengelolaan emosi.</p>
+                </div>
+
+                <div class="grid grid-cols-2 gap-3">
+                    ${BADGES.map(b => {
+                        const isUnlocked = playerProfile.badges.includes(b.id);
+                        return `
+                        <div class="bg-white p-4 rounded-2xl border border-slate-100 shadow-sm flex flex-col items-center text-center space-y-2 ${isUnlocked ? '' : 'opacity-50 grayscale'}">
+                            <div class="w-12 h-12 rounded-2xl ${b.color} flex items-center justify-center shadow-inner">
+                                <i data-lucide="${b.icon}" class="w-6 h-6"></i>
+                            </div>
+                            <div>
+                                <h4 class="font-display font-bold text-xs text-slate-800">${b.name}</h4>
+                                <p class="text-[10px] text-slate-400 mt-0.5 leading-tight">${b.desc}</p>
+                            </div>
+                            <span class="text-[9px] font-bold px-2 py-0.5 rounded-full ${isUnlocked ? 'bg-emerald-100 text-emerald-700' : 'bg-slate-100 text-slate-500'}">
+                                ${isUnlocked ? 'Terbuka ✓' : 'Terkunci'}
+                            </span>
+                        </div>
+                        `;
+                    }).join('')}
+                </div>
+            </div>
+            `;
+        }
+
+        function renderProfile() {
+            return `
+            <div class="p-5 space-y-5 bg-slate-50 min-h-full">
+                <!-- User Profile Header -->
+                <div class="bg-white p-5 rounded-2xl border border-slate-100 shadow-sm flex items-center space-x-4">
+                    <div class="w-16 h-16 rounded-full bg-amber-100 text-purple-900 flex items-center justify-center text-3xl border-2 border-purple-500">
+                        ${playerProfile.avatar}
+                    </div>
+                    <div>
+                        <h2 class="font-display text-xl font-bold text-slate-800">${playerProfile.nickname}</h2>
+                        <span class="text-xs font-semibold bg-purple-100 text-purple-700 px-2.5 py-0.5 rounded-full">Level ${playerProfile.level}</span>
+                        <p class="text-xs text-slate-400 mt-1">${playerProfile.xp} Total Pengalaman (XP)</p>
+                    </div>
+                </div>
+
+                <!-- BK Emotional Skill Radar Breakdown -->
+                <div class="bg-white p-5 rounded-2xl border border-slate-100 shadow-sm space-y-3">
+                    <h3 class="font-display font-bold text-sm text-slate-800">Progres Keterampilan Emosi BK</h3>
+                    
+                    <div class="space-y-2.5">
+                        ${renderSkillBar('Mengenali Emosi', playerProfile.skillsProgress.recognize)}
+                        ${renderSkillBar('Memahami Pemicu', playerProfile.skillsProgress.triggers)}
+                        ${renderSkillBar('Regulasi Emosi', playerProfile.skillsProgress.regulation)}
+                        ${renderSkillBar('Empati Sosial', playerProfile.skillsProgress.empathy)}
+                        ${renderSkillBar('Komunikasi Asertif', playerProfile.skillsProgress.communication)}
+                        ${renderSkillBar('Keberanian Minta Bantuan', playerProfile.skillsProgress.helpSeeking)}
+                    </div>
+                </div>
+
+                <!-- Guidance Counselor Help Center -->
+                <div class="bg-purple-700 text-white p-5 rounded-2xl shadow-md space-y-2">
+                    <h3 class="font-display font-bold text-sm flex items-center gap-1.5">
+                        <i data-lucide="life-buoy" class="w-4 h-4 text-yellow-300"></i> Butuh Teman Bicara Nyata?
+                    </h3>
+                    <p class="text-xs text-purple-100 leading-relaxed">
+                        Jika kamu merasa masalahmu terlalu berat, jangan ragu untuk menghubungi Guru Bimbingan dan Konseling (BK) di sekolahmu atau orang tua tepercaya.
+                    </p>
+                </div>
+            </div>
+            `;
+        }
+
+        function renderSkillBar(label, value) {
+            const pct = Math.min(100, value);
+            return `
+            <div>
+                <div class="flex justify-between text-xs text-slate-600 font-medium mb-1">
+                    <span>${label}</span>
+                    <span>${pct}%</span>
+                </div>
+                <div class="w-full h-2 bg-slate-100 rounded-full overflow-hidden">
+                    <div class="h-full bg-purple-600 rounded-full transition-all duration-500" style="width: ${pct}%"></div>
+                </div>
+            </div>
+            `;
+        }
+
+        function renderAbout() {
+            return `
+            <div class="p-5 space-y-4 bg-slate-50 min-h-full">
+                <button onclick="navigateTo('splash')" class="flex items-center space-x-1 text-xs font-semibold text-purple-600 mb-2">
+                    <i data-lucide="arrow-left" class="w-4 h-4"></i>
+                    <span>Kembali</span>
+                </button>
+
+                <div class="bg-white p-5 rounded-2xl border border-slate-100 shadow-sm space-y-3">
+                    <h2 class="font-display text-xl font-bold text-slate-800">Tentang MoodQuest AI</h2>
+                    <p class="text-xs text-slate-600 leading-relaxed">
+                        MoodQuest AI adalah game edukasi interaktif Bimbingan dan Konseling (BK) berbasis kecerdasan buatan yang dirancang untuk membimbing siswa remaja mengenali, memahami, dan mengelola emosi secara sehat.
+                    </p>
+
+                    <h3 class="font-bold text-xs text-slate-800 pt-2">Landasan Keilmuan BK:</h3>
+                    <ul class="text-xs text-slate-600 list-disc list-inside space-y-1">
+                        <li>Pengembangan Pribadi dan Sosial Siswa.</li>
+                        <li>Pembelajaran Sosial Emosional (Social-Emotional Learning).</li>
+                        <li>Self-Compassion & Resilience (Ketahanan Diri).</li>
+                    </ul>
+                </div>
+            </div>
+            `;
+        }
+
+        function getSkillTitle(type) {
+            const map = {
+                recognize: 'Pengenalan Emosi',
+                triggers: 'Memahami Pemicu',
+                regulation: 'Regulasi Emosi',
+                empathy: 'Empati Sosial',
+                communication: 'Komunikasi Asertif',
+                helpSeeking: 'Pencarian Bantuan'
+            };
+            return map[type] || 'Keterampilan Diri';
+        }
+
+        /* INITIALIZATION ENTRY POINT */
+        window.onload = function() {
+            loadProgress();
+            // Start at splash screen
+            navigateTo('splash');
+        };
+    </script>
+</body>
+</html>
